@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17122f">
+<title>Number Quest — Guess the Number</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+:root{--bg:#17122f;--panel:#211b40;--ink:#fff;--muted:#bdb6d8;--pink:#ff5ca8;--cyan:#54e6e1;--yellow:#ffd166;--purple:#9b83ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);font-family:'DM Sans',sans-serif;background:radial-gradient(circle at 10% 10%,#39245f 0,transparent 30%),radial-gradient(circle at 90% 80%,#173e5a 0,transparent 28%),var(--bg);overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;width:220px;height:220px;border-radius:50%;filter:blur(75px);opacity:.22;z-index:-1;animation:float 9s ease-in-out infinite alternate}body:before{background:var(--pink);top:12%;right:4%}body:after{background:var(--cyan);bottom:5%;left:2%;animation-delay:-4s}
+@keyframes float{to{transform:translate(35px,-25px) scale(1.2)}}@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}@keyframes confetti{to{transform:translateY(105vh) rotate(720deg);opacity:0}}
+header{max-width:1120px;margin:auto;padding:25px 24px;display:flex;align-items:center;justify-content:space-between}
+.logo{font:700 1.25rem 'Space Grotesk';letter-spacing:-.5px}.logo span{color:var(--cyan)}nav a{color:var(--muted);text-decoration:none;margin-left:24px;font-size:.92rem}nav a:hover{color:white}
+main{max-width:1120px;margin:25px auto 80px;padding:0 24px}.hero{text-align:center;margin:42px auto 30px;max-width:700px}.eyebrow{display:inline-flex;gap:8px;align-items:center;padding:8px 13px;border:1px solid #ffffff25;border-radius:99px;background:#ffffff0b;color:var(--cyan);font-size:.78rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}.hero h1{font:700 clamp(2.8rem,7vw,5.2rem)/1 'Space Grotesk';letter-spacing:-3px;margin:22px 0 14px}.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--pink),var(--yellow),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{color:var(--muted);font-size:1.05rem;line-height:1.7;margin:0}
+.game-layout{display:grid;grid-template-columns:1.5fr .8fr;gap:20px;max-width:900px;margin:38px auto}.card{background:linear-gradient(145deg,#ffffff12,#ffffff06);border:1px solid #ffffff20;border-radius:26px;box-shadow:0 20px 60px #08051b55;backdrop-filter:blur(12px)}.game-card{padding:30px}.card-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:.85rem}.level{color:var(--yellow);font-weight:700}.question{text-align:center;margin:28px 0 22px}.question h2{font:600 1.45rem 'Space Grotesk';margin:0 0 8px}.question p{color:var(--muted);margin:0;font-size:.92rem}
+.difficulty-panel{max-width:520px;margin:0 auto 18px;padding:16px;border:1px solid #ffffff18;border-radius:16px;background:#ffffff08}.control-label{display:block;color:var(--muted);font-size:.72rem;font-weight:800;letter-spacing:1.2px;margin-bottom:8px}.difficulty-select,.custom-range input{width:100%;padding:12px 13px;border:1px solid #ffffff2b;border-radius:11px;background:#292249;color:white;font:600 .92rem 'DM Sans';outline:none}.difficulty-select:focus,.custom-range input:focus{border-color:var(--cyan)}.difficulty-select option{background:#211b40;color:white}.custom-range{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:9px;margin-top:12px}.custom-range label span{display:block;color:var(--muted);font-size:.76rem;margin:0 0 6px 2px}.custom-range input{min-width:0}.apply-range{padding:12px 13px;white-space:nowrap}.range-caption{margin:9px 0 0;color:var(--muted);font-size:.8rem}.number-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:10px;margin:25px 0;max-height:290px;overflow-y:auto;padding:2px 4px 8px}.num{border:1px solid #ffffff25;background:#ffffff0b;color:white;border-radius:15px;min-height:58px;font:700 1.25rem 'Space Grotesk';cursor:pointer;transition:.2s}.num:hover:not(:disabled){transform:translateY(-4px);border-color:var(--cyan);background:#54e6e122}.num.selected{background:linear-gradient(135deg,var(--purple),var(--pink));border-color:transparent;box-shadow:0 7px 22px #9b83ff55}.num:disabled{cursor:not-allowed;opacity:.5}
+.actions{display:flex;gap:10px}.primary,.secondary{border:0;border-radius:13px;padding:14px 18px;font:700 .95rem 'DM Sans';cursor:pointer;transition:.2s}.primary{flex:1;color:#1c1537;background:linear-gradient(100deg,var(--cyan),#9bf5d2)}.primary:hover{transform:translateY(-2px);box-shadow:0 8px 22px #54e6e144}.secondary{background:#ffffff12;color:white;border:1px solid #ffffff20}.secondary:hover{background:#ffffff20}
+.feedback{min-height:54px;margin-top:17px;padding:14px;border-radius:13px;background:#ffffff0b;color:var(--muted);text-align:center;font-size:.92rem;display:flex;align-items:center;justify-content:center}.feedback.good{color:var(--cyan);background:#54e6e114}.feedback.warn{color:var(--yellow);background:#ffd16614}.side{padding:24px;display:flex;flex-direction:column;gap:15px}.side h3{font:600 1.15rem 'Space Grotesk';margin:2px 0 0}.stat{padding:17px;border-radius:17px;background:#ffffff0b;border:1px solid #ffffff12}.stat-label{font-size:.78rem;color:var(--muted)}.stat-value{font:700 1.8rem 'Space Grotesk';margin-top:5px}.stat-value.pink{color:var(--pink)}.stat-value.cyan{color:var(--cyan)}.range-note{margin-top:auto;padding:15px;border-radius:16px;background:#ffd16612;color:#ffe4a3;font-size:.85rem;line-height:1.55}.range-note strong{display:block;margin-bottom:4px;color:var(--yellow)}
+.how{max-width:900px;margin:35px auto;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.step{padding:20px;border-radius:18px;background:#ffffff09;border:1px solid #ffffff14}.step b{display:block;color:var(--cyan);font:700 1rem 'Space Grotesk';margin-bottom:7px}.step p{margin:0;color:var(--muted);font-size:.88rem;line-height:1.55}
+.contact{max-width:900px;margin:65px auto 0;padding:28px}.contact h2{font:700 1.8rem 'Space Grotesk';margin:0 0 8px}.contact>p{color:var(--muted);margin:0 0 20px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form-grid input,.form-grid textarea{width:100%;padding:14px 15px;border-radius:12px;border:1px solid #ffffff25;background:#ffffff0b;color:white;font:inherit;outline:none}.form-grid input:focus,.form-grid textarea:focus{border-color:var(--cyan)}.form-grid textarea{grid-column:1/-1;min-height:105px;resize:vertical}.form-grid input::placeholder,.form-grid textarea::placeholder{color:#aaa3c5}.form-grid button{grid-column:1/-1}.form-status{color:var(--cyan);font-size:.9rem;min-height:20px;margin-top:12px}
+footer{text-align:center;color:#9189ad;font-size:.82rem;padding:35px 20px}footer span{color:var(--pink)}
+.confetti{position:fixed;top:-15px;width:9px;height:14px;z-index:10;pointer-events:none;animation:confetti 2.8s linear forwards}
+@media(max-width:760px){header{padding:20px}nav a{margin-left:12px;font-size:.82rem}.game-layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side h3,.range-note{grid-column:1/-1}.range-note{margin-top:0}.hero{margin-top:30px}.how{grid-template-columns:1fr}.game-card{padding:22px}.number-grid{gap:7px}.num{min-height:53px}}
+@media(max-width:430px){.custom-range{grid-template-columns:1fr 1fr}.apply-range{grid-column:1/-1}.number-grid{grid-template-columns:repeat(5,1fr);gap:7px}nav a{margin-left:9px}.logo{font-size:1.05rem}.hero h1{letter-spacing:-2px}.form-grid{grid-template-columns:1fr}.form-grid textarea,.form-grid button{grid-column:1}.side{gap:10px}.stat{padding:13px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">✦ NUMBER<span>QUEST</span></div>
+  <nav><a href="#game">Play</a><a href="#how">How to play</a></nav>
+</header>
+<main>
+  <section class="hero">
+    <div class="eyebrow">✦ THE MINI BRAIN CHALLENGE</div>
+    <h1>Can you guess<br>the <em>number?</em></h1>
+    <p>A mystery number is hiding between 1 and 10. Trust your instincts, make a guess, and see if you can find it!</p>
+  </section>
+  <section class="game-layout" id="game">
+    <div class="card game-card">
+      <div class="card-top"><span>ROUND <b id="round">01</b></span><span class="level">★ EASY MODE</span></div>
+      <div class="question"><h2>Pick your lucky number</h2><p>Choose one number from the grid below.</p></div>
+      <div class="difficulty-panel">
+        <label class="control-label" for="difficulty">CHOOSE DIFFICULTY</label>
+        <select id="difficulty" class="difficulty-select">
+          <option value="easy">Easy · 1–10</option>
+          <option value="medium">Medium · 1–50</option>
+          <option value="hard">Hard · 1–100</option>
+          <option value="custom">Custom range</option>
+        </select>
+        <div class="custom-range" id="customRange" hidden>
+          <label><span>Minimum</span><input id="minRange" type="number" value="1" min="1" max="999" inputmode="numeric"></label>
+          <label><span>Maximum</span><input id="maxRange" type="number" value="20" min="2" max="1000" inputmode="numeric"></label>
+          <button class="secondary apply-range" id="applyRange" type="button">Apply range</button>
+        </div>
+        <p class="range-caption" id="rangeCaption">Secret number is between 1 and 10.</p>
+      </div>
+      <div class="number-grid" id="numberGrid" aria-label="Choose a number"></div>
+      <div class="actions"><button class="primary" id="guessBtn">Lock in my guess →</button><button class="secondary" id="resetBtn" title="Start a new round">↻</button></div>
+      <div class="feedback" id="feedback" role="status" aria-live="polite">✨ Your adventure starts with one guess!</div>
+    </div>
+    <aside class="card side">
+      <h3>Your game stats</h3>
+      <div class="stat"><div class="stat-label">GUESSES THIS ROUND</div><div class="stat-value pink" id="attempts">0</div></div>
+      <div class="stat"><div class="stat-label">ROUNDS WON</div><div class="stat-value cyan" id="wins">0</div></div>
+      <div class="stat"><div class="stat-label">BEST SCORE</div><div class="stat-value" id="best">—</div></div>
+      <div class="range-note"><strong>💡 Game tip</strong>Listen to the hints! They'll tell you whether your next guess should be higher or lower.</div>
+    </aside>
+  </section>
+  <section class="how" id="how">
+    <div class="step"><b>01 / Choose</b><p>Select any number from 1 to 10. Every new round has a fresh mystery number.</p></div>
+    <div class="step"><b>02 / Guess</b><p>Lock in your choice and read the hint. You can try again if it isn't correct.</p></div>
+    <div class="step"><b>03 / Win!</b><p>Find the secret number to win the round. Then play again and beat your best score.</p></div>
+  </section>
+
+</main>
+<footer>Made for the college project expo with <span>♥</span> · Number Quest</footer>
+<script>
+const grid=document.getElementById('numberGrid');
+const feedback=document.getElementById('feedback');
+const difficulty=document.getElementById('difficulty');
+const customRange=document.getElementById('customRange');
+const minInput=document.getElementById('minRange');
+const maxInput=document.getElementById('maxRange');
+const rangeCaption=document.getElementById('rangeCaption');
+const presets={easy:{min:1,max:10,label:'Easy'},medium:{min:1,max:50,label:'Medium'},hard:{min:1,max:100,label:'Hard'}};
+let minNumber=1,maxNumber=10,secret=makeSecret(),selected=null,attempts=0,wins=0,best=null,round=1,finished=false;
+
+function makeSecret(){return Math.floor(Math.random()*(maxNumber-minNumber+1))+minNumber}
+function renderGrid(){
+  grid.innerHTML='';
+  const count=maxNumber-minNumber+1;
+  // For very large custom ranges, use a number-entry field instead of rendering hundreds of buttons.
+  if(count>100){
+    const wrap=document.createElement('div');wrap.className='large-range-entry';
+    wrap.style.cssText='grid-column:1/-1;display:flex;gap:9px;align-items:center;flex-wrap:wrap';
+    const input=document.createElement('input');input.type='number';input.min=minNumber;input.max=maxNumber;input.placeholder=`Enter ${minNumber}–${maxNumber}`;input.id='largeGuess';input.style.cssText='flex:1;min-width:130px;padding:14px;border-radius:12px;border:1px solid #ffffff30;background:#ffffff0b;color:white;font:600 1rem "DM Sans"';
+    input.addEventListener('input',()=>{const v=Number(input.value);selected=input.value.trim()!==''&&Number.isInteger(v)&&v>=minNumber&&v<=maxNumber?v:null});
+    wrap.appendChild(input);grid.appendChild(wrap);return;
+  }
+  for(let n=minNumber;n<=maxNumber;n++){
+    const b=document.createElement('button');b.className='num';b.textContent=n;b.type='button';b.setAttribute('aria-label','Choose '+n);
+    b.addEventListener('click',()=>{if(finished)return;selected=n;const entry=document.getElementById('largeGuess');if(entry)entry.value='';document.querySelectorAll('.num').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');feedback.className='feedback';feedback.textContent='You picked '+n+'. Ready to lock it in?'});
+    grid.appendChild(b);
+  }
+}
+function updateStats(){
+  document.getElementById('attempts').textContent=attempts;
+  document.getElementById('wins').textContent=wins;
+  document.getElementById('best').textContent=best===null?'—':best+' '+(best===1?'guess':'guesses');
+  document.getElementById('round').textContent=String(round).padStart(2,'0');
+}
+function updateRangeText(){
+  rangeCaption.textContent=`Secret number is between ${minNumber} and ${maxNumber}.`;
+  grid.setAttribute('aria-label',`Choose a number from ${minNumber} to ${maxNumber}`);
+}
+function celebrate(){
+  for(let i=0;i<65;i++){
+    const c=document.createElement('i');c.className='confetti';c.style.left=Math.random()*100+'vw';
+    c.style.background=['#ff5ca8','#54e6e1','#ffd166','#9b83ff'][i%4];
+    c.style.animationDelay=Math.random()*.7+'s';c.style.transform='rotate('+Math.random()*360+'deg)';
+    document.body.appendChild(c);setTimeout(()=>c.remove(),3600);
+  }
+}
+function startNewRound(message='✨ New number generated. Make your next guess!'){
+  secret=makeSecret();selected=null;attempts=0;finished=false;round++;renderGrid();
+  feedback.className='feedback';feedback.textContent=message;
+  document.getElementById('guessBtn').textContent='Lock in my guess →';updateStats();
+}
+function setRange(min,max){
+  minNumber=min;maxNumber=max;updateRangeText();startNewRound(`🎯 New ${difficulty.value==='custom'?'custom':'difficulty'} round! Good luck.`);
+}
+difficulty.addEventListener('change',()=>{
+  const isCustom=difficulty.value==='custom';
+  customRange.hidden=!isCustom;
+  if(!isCustom){const preset=presets[difficulty.value];minInput.value=preset.min;maxInput.value=preset.max;setRange(preset.min,preset.max);}
+  else{minInput.value=minNumber;maxInput.value=maxNumber;feedback.className='feedback';feedback.textContent='Set your own minimum and maximum, then apply your range.';}
+});
+document.getElementById('applyRange').addEventListener('click',()=>{
+  const min=Number(minInput.value),max=Number(maxInput.value);
+  if(!Number.isInteger(min)||!Number.isInteger(max)||min<1||max>1000||max<=min){
+    feedback.className='feedback warn';feedback.textContent='⚠️ Enter a valid range: minimum must be at least 1 and maximum must be greater (up to 1000).';return;
+  }
+  setRange(min,max);
+});
+document.getElementById('guessBtn').addEventListener('click',()=>{
+  if(finished)return;
+  if(selected===null){feedback.className='feedback warn';feedback.textContent='👀 Choose or enter a valid number first!';return;}
+  attempts++;
+  if(selected===secret){
+    finished=true;wins++;best=best===null?attempts:Math.min(best,attempts);
+    feedback.className='feedback good';feedback.textContent=`🎉 Correct! ${secret} was the mystery number. You got it in ${attempts} ${attempts===1?'guess':'guesses'}!`;
+    document.querySelectorAll('.num').forEach(b=>b.disabled=true);
+    const entry=document.getElementById('largeGuess');if(entry)entry.disabled=true;
+    document.getElementById('guessBtn').textContent='Round complete ✓';celebrate();
+  }else{
+    feedback.className='feedback warn';
+    feedback.textContent=selected<secret?'⬆️ Too low! Try a higher number.':'⬇️ Too high! Try a lower number.';
+    selected=null;document.querySelectorAll('.num').forEach(b=>b.classList.remove('selected'));
+    const entry=document.getElementById('largeGuess');if(entry)entry.value='';
+  }
+  updateStats();
+});
+document.getElementById('resetBtn').addEventListener('click',()=>startNewRound('✨ Fresh number generated. Try again!'));
+renderGrid();updateRangeText();updateStats();
+</script>
+</body>
+</html>
